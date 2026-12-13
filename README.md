@@ -10,7 +10,7 @@ Ein mobiles Farb-Puzzlespiel für den Browser, inspiriert von dem alten Mac-Spie
 
 - Ein Klick schaltet das Feld zur nächsten Farbe.
 - Die Farben durchlaufen auf allen Feldern dieselbe Reihenfolge.
-- Jedes Feld wechselt nach einer kurzen Zeit von selbst weiter.
+- Alle paar Sekunden wechselt ein einzelnes Feld von selbst weiter.
 - Mit jedem Level kommen mehr Felder und Farben hinzu; die Felder wechseln schneller.
 
 ## GitHub Pages

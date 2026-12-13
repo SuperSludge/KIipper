@@ -17,12 +17,12 @@ const message = document.getElementById("message");
 const restartButton = document.getElementById("restart");
 
 const LEVELS = [
-  { rows: 2, columns: 3, colors: 3, interval: 6200 },
-  { rows: 3, columns: 3, colors: 3, interval: 5600 },
-  { rows: 3, columns: 4, colors: 4, interval: 5200 },
-  { rows: 4, columns: 4, colors: 4, interval: 4700 },
-  { rows: 4, columns: 5, colors: 5, interval: 4300 },
-  { rows: 5, columns: 5, colors: 6, interval: 3900 }
+  { rows: 2, columns: 3, colors: 3, interval: 7000 },
+  { rows: 2, columns: 4, colors: 3, interval: 6500 },
+  { rows: 3, columns: 3, colors: 3, interval: 6000 },
+  { rows: 3, columns: 4, colors: 4, interval: 5500 },
+  { rows: 4, columns: 4, colors: 5, interval: 5000 },
+  { rows: 4, columns: 5, colors: 6, interval: 4600 }
 ];
 
 let level = 1;
@@ -31,12 +31,14 @@ let tiles = [];
 let lastFrame = 0;
 let solved = false;
 let nextLevelTimeout = 0;
+let autoTimer = 0;
+let nextAutoTile = 0;
 
 function levelSettings() {
   const settings = LEVELS[Math.min(level - 1, LEVELS.length - 1)];
   return {
     ...settings,
-    interval: Math.max(2600, settings.interval - Math.max(0, level - LEVELS.length) * 250)
+    interval: Math.max(4000, settings.interval - Math.max(0, level - LEVELS.length) * 250)
   };
 }
 
@@ -71,7 +73,6 @@ function makeBoard() {
       index,
       element,
       colorIndex: tileColorIndex(),
-      timeLeft: settings.interval * (0.45 + Math.random() * 0.9)
     };
     tiles.push(tile);
     updateTile(tile);
@@ -82,6 +83,8 @@ function makeBoard() {
     tiles[0].colorIndex = (tiles[0].colorIndex + 1) % settings.colors;
     updateTile(tiles[0]);
   }
+  autoTimer = settings.interval;
+  nextAutoTile = Math.floor(Math.random() * tiles.length);
 }
 
 function advanceTile(tile) {
@@ -111,15 +114,14 @@ function tick(time) {
   lastFrame = time;
 
   if (!solved) {
-    const interval = levelSettings().interval;
-    tiles.forEach(tile => {
-      tile.timeLeft -= elapsed;
-      if (tile.timeLeft <= 0) {
-        tile.colorIndex = (tile.colorIndex + 1) % levelSettings().colors;
-        tile.timeLeft += interval;
-        updateTile(tile);
-      }
-    });
+    autoTimer -= elapsed;
+    if (autoTimer <= 0) {
+      const tile = tiles[nextAutoTile];
+      tile.colorIndex = (tile.colorIndex + 1) % levelSettings().colors;
+      updateTile(tile);
+      nextAutoTile = (nextAutoTile + 1) % tiles.length;
+      autoTimer = levelSettings().interval;
+    }
     checkSolved();
   }
 
