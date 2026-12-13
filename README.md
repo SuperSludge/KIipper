@@ -1,23 +1,18 @@
-# KIipper
+# Flipper – Farbenspiel
 
-Ein kleines, mobiles Flipper-Spiel als statische Website – umgesetzt in HTML, CSS und JavaScript ohne externe Abhängigkeiten.
+Ein mobiles Farb-Puzzlespiel für den Browser, inspiriert von dem alten Mac-Spiel, das gesucht wurde. Tippe auf die Rechtecke, um sie durch dieselbe Farbfolge weiterzuschalten. Jedes Feld wechselt außerdem selbstständig die Farbe. Schaffe es, alle Felder gleichzeitig auf dieselbe Farbe zu bringen.
 
-## Lokal starten
+## Lokal spielen
 
-Einfach `index.html` im Browser öffnen. Alternativ einen lokalen Webserver verwenden:
+`index.html` im Browser öffnen. Das Spiel benötigt keine Installation und keine externen Bibliotheken.
 
-```bash
-python3 -m http.server 8080
-```
+## Spielregeln
 
-Danach `http://localhost:8080` öffnen.
-
-## Steuerung
-
-- Touch: Links/Rechts/Start
-- Tastatur: `A` / Pfeil links und `D` / Pfeil rechts
-- Kugel starten: Leertaste oder Pfeil hoch
+- Ein Klick schaltet das Feld zur nächsten Farbe.
+- Die Farben durchlaufen auf allen Feldern dieselbe Reihenfolge.
+- Jedes Feld wechselt nach einer kurzen Zeit von selbst weiter.
+- Mit jedem Level kommen mehr Felder und Farben hinzu; die Felder wechseln schneller.
 
 ## GitHub Pages
 
-Unter **Settings > Pages** als Quelle **Deploy from a branch** wählen und den Branch `main` sowie den Ordner `/ (root)` einstellen.
+Die statische Website kann über **Settings → Pages** veröffentlicht werden. Quelle: Branch `main`, Ordner `/ (root)`.
