@@ -28,7 +28,16 @@
     </section>
 
     <footer>
-      <p>Jeder Klick schaltet ein Feld zur nächsten Farbe weiter.</p>
+      <div id="version"></div>
+
+<script>
+fetch('./version.txt')
+  .then(response => response.text())
+  .then(version => {
+    document.getElementById('version').textContent =
+      'Build: ' + version.trim().substring(0, 7);
+  });
+</script> 
       <button id="restart" type="button">NEU STARTEN</button>
     </footer>
   </main>
