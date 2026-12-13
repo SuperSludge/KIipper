@@ -160,6 +160,7 @@ footer {
   padding-top: 14px;
 }
 footer p { margin: 0; color: #aaa1cc; font-size: 12px; line-height: 1.45; }
+.footer-actions { display: flex; flex: 0 0 auto; gap: 8px; }
 footer button {
   flex: 0 0 auto;
   border: 1px solid rgba(255,255,255,.16);
@@ -173,6 +174,8 @@ footer button {
   cursor: pointer;
 }
 footer button:active { background: #38236e; }
+footer button:disabled { cursor: not-allowed; opacity: .55; }
+.board.is-paused .tile { cursor: not-allowed; filter: saturate(.6); }
 
 @keyframes blink { 50% { opacity: .35; } }
 @keyframes celebrate {

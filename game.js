@@ -15,6 +15,7 @@ const levelEl = document.getElementById("level");
 const movesEl = document.getElementById("moves");
 const levelTitle = document.getElementById("level-title");
 const message = document.getElementById("message");
+const pauseButton = document.getElementById("pause");
 const restartButton = document.getElementById("restart");
 
 import { LEVELS } from "./levels.js";
@@ -25,9 +26,14 @@ let moves = 0;
 let tiles = [];
 let solved = false;
 let gameCompleted = false;
+let paused = false;
 
 let autoChangeTimeout = null;
 let nextLevelTimeout = null;
+let autoChangeRemaining = 0;
+let autoChangeDeadline = 0;
+let nextLevelRemaining = 0;
+let nextLevelDeadline = 0;
 
 function levelSettings() {
   return LEVELS[level - 1];
@@ -59,10 +65,31 @@ function updateTile(tile) {
   );
 }
 
+function updateBoardState() {
+  const disabled = paused || solved || gameCompleted;
+
+  board.classList.toggle("is-paused", paused);
+  board.setAttribute("aria-disabled", String(disabled));
+  tiles.forEach(tile => {
+    tile.element.disabled = disabled;
+  });
+}
+
+function updatePauseButton() {
+  pauseButton.textContent = paused ? "WEITER" : "PAUSE";
+  pauseButton.setAttribute("aria-pressed", String(paused));
+  pauseButton.setAttribute(
+    "aria-label",
+    paused ? "Spiel fortsetzen" : "Spiel pausieren"
+  );
+  pauseButton.disabled = gameCompleted;
+}
+
 function makeBoard() {
   // Alten automatischen Timer sicher beenden.
   window.clearTimeout(autoChangeTimeout);
   autoChangeTimeout = null;
+  autoChangeRemaining = 0;
 
   const settings = levelSettings();
   const count = settings.rows * settings.columns;
@@ -111,12 +138,14 @@ function makeBoard() {
     updateTile(tiles[0]);
   }
 
+  updateBoardState();
+
   // Genau eine automatische Timer-Kette starten.
   scheduleAutoChange();
 }
 
 function advanceTile(tile) {
-  if (solved || gameCompleted || !tile) return;
+  if (paused || solved || gameCompleted || !tile) return;
 
   tile.colorIndex =
     (tile.colorIndex + 1) % levelSettings().colors;
@@ -143,10 +172,12 @@ function checkSolved() {
 
   window.clearTimeout(autoChangeTimeout);
   autoChangeTimeout = null;
+  autoChangeRemaining = 0;
 
   tiles.forEach(tile => {
     tile.element.classList.add("solved");
   });
+  updateBoardState();
 
   // Letztes Level geschafft.
   if (level === LEVELS.length) {
@@ -154,7 +185,9 @@ function checkSolved() {
 
     levelTitle.textContent = "Geschafft!";
     message.textContent =
-      "Glückwunsch! Du hast alle 15 Level geschafft!";
+      `Glückwunsch! Du hast alle ${LEVELS.length} Level geschafft!`;
+    updateBoardState();
+    updatePauseButton();
 
     return;
   }
@@ -162,8 +195,17 @@ function checkSolved() {
   message.textContent =
     "Geschafft! Weiter zum nächsten Level …";
 
+  scheduleNextLevel();
+}
+
+function scheduleNextLevel(delay = 1100) {
+  window.clearTimeout(nextLevelTimeout);
+  nextLevelRemaining = delay;
+  nextLevelDeadline = Date.now() + delay;
+
   nextLevelTimeout = window.setTimeout(() => {
     nextLevelTimeout = null;
+    nextLevelRemaining = 0;
 
     level++;
 
@@ -171,20 +213,24 @@ function checkSolved() {
     levelTitle.textContent = `Level ${level}`;
 
     makeBoard();
-  }, 1100);
+  }, delay);
 }
 
-function scheduleAutoChange() {
+function scheduleAutoChange(delay = randomInterval()) {
   window.clearTimeout(autoChangeTimeout);
 
-  if (solved || gameCompleted || tiles.length === 0) {
+  if (paused || solved || gameCompleted || tiles.length === 0) {
     return;
   }
 
+  autoChangeRemaining = delay;
+  autoChangeDeadline = Date.now() + delay;
+
   autoChangeTimeout = window.setTimeout(() => {
     autoChangeTimeout = null;
+    autoChangeRemaining = 0;
 
-    if (solved || gameCompleted || tiles.length === 0) {
+    if (paused || solved || gameCompleted || tiles.length === 0) {
       return;
     }
 
@@ -207,7 +253,56 @@ function scheduleAutoChange() {
       scheduleAutoChange();
     }
 
-  }, randomInterval());
+  }, delay);
+}
+
+function pauseGame() {
+  if (paused || gameCompleted) return;
+
+  paused = true;
+
+  if (autoChangeTimeout !== null) {
+    window.clearTimeout(autoChangeTimeout);
+    autoChangeTimeout = null;
+    autoChangeRemaining = Math.max(
+      1,
+      autoChangeDeadline - Date.now()
+    );
+  }
+
+  if (nextLevelTimeout !== null) {
+    window.clearTimeout(nextLevelTimeout);
+    nextLevelTimeout = null;
+    nextLevelRemaining = Math.max(
+      1,
+      nextLevelDeadline - Date.now()
+    );
+  }
+
+  updateBoardState();
+  updatePauseButton();
+}
+
+function resumeGame() {
+  if (!paused) return;
+
+  paused = false;
+  updateBoardState();
+  updatePauseButton();
+
+  if (nextLevelRemaining > 0) {
+    scheduleNextLevel(nextLevelRemaining);
+  } else if (!solved && !gameCompleted) {
+    scheduleAutoChange(autoChangeRemaining || randomInterval());
+  }
+}
+
+function togglePause() {
+  if (paused) {
+    resumeGame();
+  } else {
+    pauseGame();
+  }
 }
 
 function restart() {
@@ -216,19 +311,24 @@ function restart() {
 
   autoChangeTimeout = null;
   nextLevelTimeout = null;
+  autoChangeRemaining = 0;
+  nextLevelRemaining = 0;
 
   level = 1;
   moves = 0;
   solved = false;
   gameCompleted = false;
+  paused = false;
 
   levelEl.textContent = "1";
   movesEl.textContent = "0";
   levelTitle.textContent = "Level 1";
 
+  updatePauseButton();
   makeBoard();
 }
 
+pauseButton.addEventListener("click", togglePause);
 restartButton.addEventListener("click", restart);
 
 restart();

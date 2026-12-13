@@ -33,7 +33,10 @@
       <p>Jeder Klick schaltet ein Feld zur nächsten Farbe weiter.<br>
         <small>Commit: {{ site.github.build_revision | slice: 0, 7 }}</small>
       </p>
-      <button id="restart" type="button">NEU STARTEN</button>
+      <div class="footer-actions">
+        <button id="pause" type="button" aria-pressed="false">PAUSE</button>
+        <button id="restart" type="button">NEU STARTEN</button>
+      </div>
     </footer>
   </main>
   <script type="module" src="game.js"></script>

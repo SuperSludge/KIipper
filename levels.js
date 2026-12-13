@@ -13,6 +13,11 @@ export const LEVELS = [
   { rows: 6, columns: 7, colors: 6, minInterval: 1100, maxInterval: 2500 },
   { rows: 7, columns: 7, colors: 6, minInterval: 1000, maxInterval: 2250 },
   { rows: 7, columns: 7, colors: 6, minInterval: 850, maxInterval: 1900 },
-  { rows: 7, columns: 7, colors: 6, minInterval: 650, maxInterval: 1500 },
-  { rows: 7, columns: 7, colors: 6, minInterval: 500, maxInterval: 1000 }
+  { rows: 7, columns: 7, colors: 6, minInterval: 850, maxInterval: 1900 },
+  { rows: 7, columns: 7, colors: 6, minInterval: 850, maxInterval: 1900 },
+  { rows: 7, columns: 7, colors: 6, minInterval: 850, maxInterval: 1900 },
+  { rows: 7, columns: 7, colors: 6, minInterval: 850, maxInterval: 1900 },
+  { rows: 7, columns: 7, colors: 6, minInterval: 850, maxInterval: 1900 },
+  { rows: 7, columns: 7, colors: 6, minInterval: 850, maxInterval: 1900 },
+  { rows: 7, columns: 7, colors: 6, minInterval: 850, maxInterval: 1900 }
 ];
