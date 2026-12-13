@@ -1,3 +1,5 @@
+---
+---
 <!doctype html>
 <html lang="de">
 <head>
@@ -29,32 +31,11 @@
 
     <footer>
       <p>Jeder Klick schaltet ein Feld zur nächsten Farbe weiter.<br>
-        <small id="build-version">Commit-ID wird geladen …</small>
+        <small>Commit: {{ site.github.build_revision | slice: 0, 7 }}</small>
       </p>
       <button id="restart" type="button">NEU STARTEN</button>
     </footer>
   </main>
-  <script>
-    const versionElement = document.getElementById("build-version");
-
-    fetch("./version.txt", { cache: "no-store" })
-      .then(response => {
-        if (!response.ok) throw new Error(`Version-Datei: HTTP ${response.status}`);
-        return response.text();
-      })
-      .then(version => {
-        const commit = version.trim();
-        if (!/^[\da-f]{7,64}$/i.test(commit)) {
-          throw new Error("Die Version-Datei enthält keine gültige Commit-ID.");
-        }
-        versionElement.textContent = `Commit: ${commit.slice(0, 7)}`;
-        versionElement.title = `Vollständige Commit-ID: ${commit}`;
-      })
-      .catch(error => {
-        versionElement.textContent = "Commit-ID nicht verfügbar";
-        console.error("Die Commit-ID konnte nicht geladen werden.", error);
-      });
-  </script>
   <script type="module" src="game.js"></script>
 </body>
 </html>
