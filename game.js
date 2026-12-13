@@ -17,24 +17,8 @@ const levelTitle = document.getElementById("level-title");
 const message = document.getElementById("message");
 const restartButton = document.getElementById("restart");
 
-// 15 vordefinierte Levels
-const LEVELS = [
-  { rows: 2, columns: 3, colors: 3, minInterval: 6000, maxInterval: 10000 },
-  { rows: 2, columns: 4, colors: 3, minInterval: 5500, maxInterval: 9500 },
-  { rows: 3, columns: 3, colors: 3, minInterval: 5000, maxInterval: 9000 },
-  { rows: 3, columns: 4, colors: 4, minInterval: 4500, maxInterval: 8500 },
-  { rows: 4, columns: 4, colors: 5, minInterval: 4000, maxInterval: 8000 },
-  { rows: 4, columns: 5, colors: 6, minInterval: 3500, maxInterval: 7500 },
-  { rows: 5, columns: 5, colors: 6, minInterval: 3200, maxInterval: 7000 },
-  { rows: 5, columns: 6, colors: 6, minInterval: 3000, maxInterval: 6500 },
-  { rows: 5, columns: 7, colors: 6, minInterval: 2700, maxInterval: 6000 },
-  { rows: 6, columns: 6, colors: 6, minInterval: 2500, maxInterval: 5500 },
-  { rows: 6, columns: 7, colors: 6, minInterval: 2200, maxInterval: 5000 },
-  { rows: 7, columns: 7, colors: 6, minInterval: 2000, maxInterval: 4500 },
-  { rows: 7, columns: 7, colors: 6, minInterval: 1700, maxInterval: 3800 },
-  { rows: 7, columns: 7, colors: 6, minInterval: 1300, maxInterval: 3000 },
-  { rows: 7, columns: 7, colors: 6, minInterval: 1000, maxInterval: 2000 }
-];
+import { LEVELS } from "./levels.js";
+
 
 let level = 1;
 let moves = 0;
