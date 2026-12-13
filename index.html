@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#09051d">
+  <title>KIipper</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game-shell" aria-label="KIipper Spiel">
+    <header class="hud">
+      <div class="hud-block">
+        <span class="hud-label">PUNKTE</span>
+        <strong id="score">000000</strong>
+      </div>
+      <div class="hud-title">KIIPPER</div>
+      <div class="hud-block hud-right">
+        <span class="hud-label">BALL</span>
+        <strong id="balls">3</strong>
+      </div>
+    </header>
+
+    <section class="machine" id="machine">
+      <canvas id="game" width="720" height="1040" aria-label="Flipper-Spielfeld"></canvas>
+      <div id="overlay" class="overlay">
+        <div class="overlay-card">
+          <p class="eyebrow">ARCADE MODE</p>
+          <h1 id="overlay-title">KIIPPER</h1>
+          <p id="overlay-text">Drücke Start und halte die Kugel im Spiel.</p>
+          <button id="start-button" type="button">SPIEL STARTEN</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="controls" aria-label="Flipper-Steuerung">
+      <button id="left-flipper" type="button" aria-label="Linker Flipper">LINKS</button>
+      <button id="launch" type="button" aria-label="Kugel abschießen">START</button>
+      <button id="right-flipper" type="button" aria-label="Rechter Flipper">RECHTS</button>
+    </div>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
