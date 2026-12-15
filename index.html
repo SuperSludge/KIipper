@@ -23,10 +23,26 @@
       <div class="intro">
         <h1 id="level-title">Level 1</h1>
         <p id="instructions">Klicke die Felder an, bis alle dieselbe Farbe haben.</p>
+        <div class="timer-readout" aria-label="Spielzeiten">
+          <span>LEVELZEIT <strong id="level-time">00:00</strong></span>
+          <span>GESAMT <strong id="total-time">00:00</strong></span>
+        </div>
       </div>
       <div id="board" class="board" aria-label="Spielfeld"></div>
       <div class="legend"><span class="pulse"></span> Alle paar Sekunden wechselt ein Feld von selbst</div>
       <div id="message" class="message" role="status" aria-live="polite"></div>
+      <section id="results" class="results" aria-labelledby="results-title" hidden>
+        <h2 id="results-title">Deine Auswertung</h2>
+        <p>Gesamtzeit: <strong id="final-total-time">00:00</strong></p>
+        <div class="results-table-wrap">
+          <table>
+            <thead>
+              <tr><th>Level</th><th>Zeit</th><th>Züge</th></tr>
+            </thead>
+            <tbody id="results-body"></tbody>
+          </table>
+        </div>
+      </section>
     </section>
 
     <footer>

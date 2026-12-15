@@ -17,16 +17,27 @@ const levelTitle = document.getElementById("level-title");
 const message = document.getElementById("message");
 const pauseButton = document.getElementById("pause");
 const restartButton = document.getElementById("restart");
+const levelTimeEl = document.getElementById("level-time");
+const totalTimeEl = document.getElementById("total-time");
+const results = document.getElementById("results");
+const resultsBody = document.getElementById("results-body");
+const finalTotalTimeEl = document.getElementById("final-total-time");
 
 import { LEVELS } from "./levels.js";
 
 
 let level = 1;
 let moves = 0;
+let levelMoves = 0;
 let tiles = [];
 let solved = false;
 let gameCompleted = false;
 let paused = false;
+let levelTimeMs = 0;
+let totalTimeMs = 0;
+let clockStartedAt = 0;
+let clockInterval = null;
+let levelResults = [];
 
 let autoChangeTimeout = null;
 let nextLevelTimeout = null;
@@ -85,6 +96,66 @@ function updatePauseButton() {
   pauseButton.disabled = gameCompleted;
 }
 
+function formatTime(milliseconds) {
+  const totalSeconds = Math.floor(milliseconds / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+
+  if (hours > 0) {
+    return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+  }
+
+  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+}
+
+function renderClocks() {
+  const currentRunMs = clockStartedAt ? Date.now() - clockStartedAt : 0;
+  levelTimeEl.textContent = formatTime(levelTimeMs + currentRunMs);
+  totalTimeEl.textContent = formatTime(totalTimeMs + currentRunMs);
+}
+
+function startClock() {
+  if (clockStartedAt || paused || solved || gameCompleted) return;
+
+  clockStartedAt = Date.now();
+  renderClocks();
+  clockInterval = window.setInterval(renderClocks, 250);
+}
+
+function stopClock() {
+  if (!clockStartedAt) return;
+
+  const elapsed = Date.now() - clockStartedAt;
+  levelTimeMs += elapsed;
+  totalTimeMs += elapsed;
+  clockStartedAt = 0;
+  window.clearInterval(clockInterval);
+  clockInterval = null;
+  renderClocks();
+}
+
+function renderResults() {
+  resultsBody.replaceChildren();
+
+  levelResults.forEach(result => {
+    const row = document.createElement("tr");
+    const levelCell = document.createElement("td");
+    const timeCell = document.createElement("td");
+    const movesCell = document.createElement("td");
+
+    levelCell.textContent = String(result.level);
+    timeCell.textContent = formatTime(result.timeMs);
+    movesCell.textContent = String(result.moves);
+
+    row.append(levelCell, timeCell, movesCell);
+    resultsBody.append(row);
+  });
+
+  finalTotalTimeEl.textContent = formatTime(totalTimeMs);
+  results.hidden = false;
+}
+
 function makeBoard() {
   // Alten automatischen Timer sicher beenden.
   window.clearTimeout(autoChangeTimeout);
@@ -105,8 +176,12 @@ function makeBoard() {
   tiles = [];
   solved = false;
   gameCompleted = false;
+  levelMoves = 0;
+  levelTimeMs = 0;
 
   message.textContent = "";
+  results.hidden = true;
+  renderClocks();
 
   for (let index = 0; index < count; index++) {
     const element = document.createElement("button");
@@ -139,6 +214,7 @@ function makeBoard() {
   }
 
   updateBoardState();
+  startClock();
 
   // Genau eine automatische Timer-Kette starten.
   scheduleAutoChange();
@@ -153,6 +229,7 @@ function advanceTile(tile) {
   updateTile(tile);
 
   moves++;
+  levelMoves++;
   movesEl.textContent = String(moves);
 
   checkSolved();
@@ -169,6 +246,12 @@ function checkSolved() {
   }
 
   solved = true;
+  stopClock();
+  levelResults.push({
+    level,
+    timeMs: levelTimeMs,
+    moves: levelMoves
+  });
 
   window.clearTimeout(autoChangeTimeout);
   autoChangeTimeout = null;
@@ -188,6 +271,7 @@ function checkSolved() {
       `Glückwunsch! Du hast alle ${LEVELS.length} Level geschafft!`;
     updateBoardState();
     updatePauseButton();
+    renderResults();
 
     return;
   }
@@ -259,6 +343,7 @@ function scheduleAutoChange(delay = randomInterval()) {
 function pauseGame() {
   if (paused || gameCompleted) return;
 
+  stopClock();
   paused = true;
 
   if (autoChangeTimeout !== null) {
@@ -293,6 +378,7 @@ function resumeGame() {
   if (nextLevelRemaining > 0) {
     scheduleNextLevel(nextLevelRemaining);
   } else if (!solved && !gameCompleted) {
+    startClock();
     scheduleAutoChange(autoChangeRemaining || randomInterval());
   }
 }
@@ -306,6 +392,7 @@ function togglePause() {
 }
 
 function restart() {
+  stopClock();
   window.clearTimeout(autoChangeTimeout);
   window.clearTimeout(nextLevelTimeout);
 
@@ -319,6 +406,13 @@ function restart() {
   solved = false;
   gameCompleted = false;
   paused = false;
+  levelMoves = 0;
+  levelTimeMs = 0;
+  totalTimeMs = 0;
+  levelResults = [];
+  resultsBody.replaceChildren();
+  results.hidden = true;
+  renderClocks();
 
   levelEl.textContent = "1";
   movesEl.textContent = "0";
