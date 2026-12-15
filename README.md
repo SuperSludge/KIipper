@@ -9,9 +9,10 @@ Ein mobiles Farb-Puzzlespiel für den Browser, inspiriert von dem alten Mac-Spie
 ## Spielregeln
 
 - Ein Klick schaltet das Feld zur nächsten Farbe.
-- Die Farben durchlaufen auf allen Feldern dieselbe Reihenfolge.
+- Jedes Level wählt zufällig die vorgegebene Anzahl unterschiedlicher Farben aus einer Palette von 20; auch ihre Reihenfolge ist zufällig.
+- Die Farben durchlaufen auf allen Feldern desselben Levels dieselbe Reihenfolge.
 - Alle paar Sekunden wechselt ein einzelnes Feld von selbst weiter.
-- Mit jedem Level kommen mehr Felder und Farben hinzu; die Felder wechseln schneller.
+- Mit jedem Level kommen mehr Felder hinzu und die Felder wechseln schneller.
 
 ## GitHub Pages
 

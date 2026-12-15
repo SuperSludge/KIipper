@@ -7,7 +7,21 @@ const COLORS = [
   { name: "Gelb", color: "#ffe75b", shadow: "rgba(255,231,91,.25)" },
   { name: "Grün", color: "#67efa9", shadow: "rgba(103,239,169,.25)" },
   { name: "Blau", color: "#7085ff", shadow: "rgba(112,133,255,.28)" },
-  { name: "Lila", color: "#aa72ff", shadow: "rgba(170,114,255,.28)" }
+  { name: "Lila", color: "#aa72ff", shadow: "rgba(170,114,255,.28)" },
+  { name: "Orange", color: "#ff963f", shadow: "rgba(255,150,63,.28)" },
+  { name: "Rot", color: "#ff5364", shadow: "rgba(255,83,100,.28)" },
+  { name: "Mint", color: "#48e0b0", shadow: "rgba(72,224,176,.28)" },
+  { name: "Violett", color: "#d15bff", shadow: "rgba(209,91,255,.28)" },
+  { name: "Limette", color: "#b5ed43", shadow: "rgba(181,237,67,.28)" },
+  { name: "Koralle", color: "#ff756f", shadow: "rgba(255,117,111,.28)" },
+  { name: "Himmelblau", color: "#45b7ff", shadow: "rgba(69,183,255,.28)" },
+  { name: "Magenta", color: "#ed4fa8", shadow: "rgba(237,79,168,.28)" },
+  { name: "Petrol", color: "#20b9a6", shadow: "rgba(32,185,166,.28)" },
+  { name: "Bernstein", color: "#e7a928", shadow: "rgba(231,169,40,.28)" },
+  { name: "Indigo", color: "#5558d9", shadow: "rgba(85,88,217,.28)" },
+  { name: "Pfirsich", color: "#ffad91", shadow: "rgba(255,173,145,.28)" },
+  { name: "Chartreuse", color: "#d3e83f", shadow: "rgba(211,232,63,.28)" },
+  { name: "Lavendel", color: "#bd9bff", shadow: "rgba(189,155,255,.28)" }
 ];
 
 const board = document.getElementById("board");
@@ -30,6 +44,7 @@ let level = 1;
 let moves = 0;
 let levelMoves = 0;
 let tiles = [];
+let levelColors = [];
 let solved = false;
 let gameCompleted = false;
 let paused = false;
@@ -60,12 +75,24 @@ function randomInterval() {
 
 function tileColorIndex() {
   return Math.floor(
-    Math.random() * levelSettings().colors
+    Math.random() * levelColors.length
   );
 }
 
+function chooseLevelColors(count) {
+  const shuffledColors = [...COLORS];
+
+  for (let index = shuffledColors.length - 1; index > 0; index--) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [shuffledColors[index], shuffledColors[swapIndex]] =
+      [shuffledColors[swapIndex], shuffledColors[index]];
+  }
+
+  return shuffledColors.slice(0, count);
+}
+
 function updateTile(tile) {
-  const color = COLORS[tile.colorIndex];
+  const color = levelColors[tile.colorIndex];
 
   tile.element.style.setProperty("--tile-color", color.color);
   tile.element.style.setProperty("--tile-shadow", color.shadow);
@@ -164,6 +191,7 @@ function makeBoard() {
 
   const settings = levelSettings();
   const count = settings.rows * settings.columns;
+  levelColors = chooseLevelColors(settings.colors);
 
   board.replaceChildren();
   board.style.setProperty("--columns", settings.columns);
